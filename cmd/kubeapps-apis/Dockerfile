@@ -12,6 +12,9 @@ ARG TARGETARCH
 # If true, run golangci-lint to detect issues
 ARG lint
 
+# If true, run buf to detect issues
+ARG buf
+
 # https://github.com/bufbuild/buf/releases/
 ARG BUF_VERSION="1.45.0"
 
@@ -26,7 +29,10 @@ RUN if [ ! -z ${lint:-} ]; then \
     go install github.com/golangci/golangci-lint/cmd/golangci-lint@v$GOLANGCILINT_VERSION; \
     fi
 
-RUN curl -sSL "https://github.com/bufbuild/buf/releases/download/v$BUF_VERSION/buf-Linux-x86_64" -o "/tmp/buf" && chmod +x "/tmp/buf"
+# Install buf tools
+RUN if [ ! -z ${buf:-} ]; then \
+    curl -sSL "https://github.com/bufbuild/buf/releases/download/v$BUF_VERSION/buf-Linux-x86_64" -o "/tmp/buf" && chmod +x "/tmp/buf"; \
+    fi
 
 # TODO: Remove and instead use built-in gRPC container probes once we're supporting >= 1.24 only. https://kubernetes.io/blog/2022/05/13/grpc-probes-now-in-beta/
 RUN curl -sSL "https://github.com/grpc-ecosystem/grpc-health-probe/releases/download/v${GRPC_HEALTH_PROBE_VERSION}/grpc_health_probe-linux-${TARGETARCH}" -o "/bin/grpc_health_probe" && chmod +x "/bin/grpc_health_probe"
@@ -50,7 +56,9 @@ RUN if [ ! -z ${lint:-} ]; then \
     fi
 
 # Lint the proto files to detect errors at build time
-RUN /tmp/buf lint ./cmd/kubeapps-apis
+RUN if [ ! -z ${buf:-} ]; then \
+    /tmp/buf lint ./cmd/kubeapps-apis; \
+    fi
 
 # Build the main grpc server
 RUN --mount=type=cache,target=/go/pkg/mod \
