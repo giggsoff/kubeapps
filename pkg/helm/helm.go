@@ -44,7 +44,7 @@ type (
 func (p *OCIPuller) PullOCIChart(ref string) (*bytes.Buffer, string, error) {
 	parsedRef, err := parseReference(ref)
 	if err != nil {
-		return nil, "", err
+		return nil, "", fmt.Errorf("parseReference: %s", err)
 	}
 
 	memoryStore := content.NewMemory()
@@ -66,7 +66,7 @@ func (p *OCIPuller) PullOCIChart(ref string) (*bytes.Buffer, string, error) {
 			layers = l
 		}))
 	if err != nil {
-		return nil, "", err
+		return nil, "", fmt.Errorf("oras.Copy: %s", err)
 	}
 
 	descriptors = append(descriptors, manifest)
