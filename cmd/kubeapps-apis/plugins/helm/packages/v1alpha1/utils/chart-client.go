@@ -201,7 +201,7 @@ func (c *OCIRepoClient) GetChart(details *ChartDetails, repoURL string) (*chart.
 	ref := path.Join(chartURL.Host, chartURL.Path)
 	chartBuffer, _, err := c.puller.PullOCIChart(ref)
 	if err != nil {
-		return nil, fmt.Errorf("PullOCIChart: %s", err)
+		return nil, fmt.Errorf("PullOCIChart(%s): %s", ref, err)
 	}
 
 	return loader.LoadArchive(chartBuffer)
