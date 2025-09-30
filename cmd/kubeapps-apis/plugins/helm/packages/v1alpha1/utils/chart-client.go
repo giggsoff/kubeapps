@@ -189,7 +189,7 @@ func (c *OCIRepoClient) GetChart(details *ChartDetails, repoURL string) (*chart.
 		return nil, fmt.Errorf("unable to retrieve chart, missing chart details")
 	}
 	if details.TarballURL == "" {
-		tarballURL = details.ChartName
+		tarballURL = details.ChartName + ":" + details.Version
 	} else {
 		tarballURL = details.TarballURL
 	}
