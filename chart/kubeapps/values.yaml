@@ -217,7 +217,7 @@ frontend:
   ##
   image:
     registry: docker.io
-    repository: bitnami/nginx
+    repository: bitnamilegacy/nginx
     tag: 1.27.3-debian-12-r0
     digest: ""
     ## Specify a imagePullPolicy
@@ -1811,6 +1811,8 @@ postgresql:
   ##
   ##
   resources: {}
+  image:
+    repository: bitnamilegacy/postgresql
 ## @section kubeappsapis parameters
 kubeappsapis:
   ## @param kubeappsapis.enabledPlugins Manually override which plugins are enabled for the Kubeapps-APIs service
