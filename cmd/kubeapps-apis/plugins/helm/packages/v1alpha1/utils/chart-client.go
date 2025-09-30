@@ -185,23 +185,29 @@ func (c *OCIRepoClient) GetChart(details *ChartDetails, repoURL string) (*chart.
 		return nil, fmt.Errorf("unable to retrieve chart, Init should be called first")
 	}
 	tarballURL := ""
+	ref := ""
 	if details == nil {
 		return nil, fmt.Errorf("unable to retrieve chart, missing chart details")
 	}
 	if details.TarballURL == "" {
 		tarballURL = details.ChartName + ":" + details.Version
+		chartURL, err := url.Parse(repoURL + "/" + tarballURL)
+		if err != nil {
+			return nil, fmt.Errorf("resolveChartURL: %s", err)
+		}
+		ref = path.Join(chartURL.Host, chartURL.Path)
 	} else {
 		tarballURL = details.TarballURL
-	}
-	chartURL, err := resolveChartURL(repoURL, tarballURL)
-	if err != nil {
-		return nil, fmt.Errorf("resolveChartURL: %s", err)
+		chartURL, err := resolveChartURL(repoURL, tarballURL)
+		if err != nil {
+			return nil, fmt.Errorf("resolveChartURL: %s", err)
+		}
+		ref = path.Join(chartURL.Host, chartURL.Path)
 	}
 
-	ref := path.Join(chartURL.Host, chartURL.Path)
 	chartBuffer, _, err := c.puller.PullOCIChart(ref)
 	if err != nil {
-		return nil, fmt.Errorf("PullOCIChart(%s): %s", ref, err)
+		return nil, fmt.Errorf("PullOCIChart(%s,%s->%s): %s", repoURL, tarballURL, ref, err)
 	}
 
 	return loader.LoadArchive(chartBuffer)
