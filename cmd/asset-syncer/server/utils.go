@@ -395,7 +395,7 @@ type OciAPIClient struct {
 	// The GrpcClient is used when querying our OCI Catalog service, which
 	// aims to work around some of the shortfalls of the OCI Distribution spec
 	// API
-	GrpcClient ocicatalog.OCICatalogServiceClient
+	GrpcClient          ocicatalog.OCICatalogServiceClient
 	AuthorizationHeader string
 }
 
@@ -912,6 +912,7 @@ func getHelmRepo(namespace, name, repoURL, authorizationHeader string, filter *a
 			Name:                name,
 			URL:                 url.String(),
 			AuthorizationHeader: authorizationHeader,
+			Type:                "helm",
 		},
 		netClient: netClient,
 		filter:    filter,
@@ -940,7 +941,7 @@ func getOCIRepo(namespace, name, repoURL, authorizationHeader string, filter *ap
 
 	return &OCIRegistry{
 		repositories:          ociRepos,
-		AppRepositoryInternal: &models.AppRepositoryInternal{Namespace: namespace, Name: name, URL: url.String(), AuthorizationHeader: authorizationHeader},
+		AppRepositoryInternal: &models.AppRepositoryInternal{Namespace: namespace, Name: name, URL: url.String(), AuthorizationHeader: authorizationHeader, Type: "oci"},
 		puller:                &helm.OCIPuller{Resolver: ociResolver},
 		ociCli:                &OciAPIClient{RegistryNamespaceUrl: url, HttpClient: netClient, GrpcClient: *grpcClient, AuthorizationHeader: authorizationHeader},
 		filter:                filter,

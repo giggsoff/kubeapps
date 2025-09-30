@@ -214,9 +214,9 @@ type ChartClientFactoryInterface interface {
 type ChartClientFactory struct{}
 
 // New for ClientResolver
-func (c *ChartClientFactory) New(tarballUrl string, userAgent string) ChartClient {
+func (c *ChartClientFactory) New(repoType string, userAgent string) ChartClient {
 	var client ChartClient
-	if strings.HasPrefix(tarballUrl, "oci://") {
+	if repoType == "oci" {
 		client = NewOCIClient(userAgent)
 	} else {
 		client = NewChartClient(userAgent)
