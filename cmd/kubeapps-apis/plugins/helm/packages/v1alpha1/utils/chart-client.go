@@ -184,10 +184,16 @@ func (c *OCIRepoClient) GetChart(details *ChartDetails, repoURL string) (*chart.
 	if c.puller == nil {
 		return nil, fmt.Errorf("unable to retrieve chart, Init should be called first")
 	}
-	if details == nil || details.TarballURL == "" {
+	tarballURL := ""
+	if details == nil {
 		return nil, fmt.Errorf("unable to retrieve chart, missing chart details")
 	}
-	chartURL, err := resolveChartURL(repoURL, details.TarballURL)
+	if details.TarballURL == "" {
+		tarballURL = details.ChartName
+	} else {
+		tarballURL = details.TarballURL
+	}
+	chartURL, err := resolveChartURL(repoURL, tarballURL)
 	if err != nil {
 		return nil, err
 	}
